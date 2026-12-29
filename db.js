@@ -18,19 +18,29 @@ export async function connect(memory = false) {
       local: db,
     };
   }
-  const sql = await readFile(new URL("./001.sql", import.meta.url), "utf8");
+
   async function migrate(c) {
     await c.query("create schema if not exists intelligence");
     await c.query("set search_path=intelligence");
     await c.query(
       "create table if not exists migrations(version int primary key)",
     );
-    if (
-      !(await c.query("select version from migrations where version=1")).rows
-        .length
-    ) {
-      for (const stmt of sql.split(";")) if (stmt.trim()) await c.query(stmt);
-      await c.query("insert into migrations values(1)");
+    for (const version of [1, 2]) {
+      if (
+        (
+          await c.query("select version from migrations where version=$1", [
+            version,
+          ])
+        ).rows.length
+      )
+        continue;
+      const sql = await readFile(
+        new URL("./00" + version + ".sql", import.meta.url),
+        "utf8",
+      );
+      for (const stmt of sql.split(";"))
+        if (stmt.trim()) await c.query(stmt.trim());
+      await c.query("insert into migrations values($1)", [version]);
     }
   }
   client.atomic = async (fn) => {

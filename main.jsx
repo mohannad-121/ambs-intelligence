@@ -1,3 +1,4 @@
+import Workspace, { pages } from "./workspace";
 import React, { useState, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -169,9 +170,14 @@ function Overview({ go }) {
         <Skyline />
         <small>MARKET INTELLIGENCE &nbsp; / &nbsp; UAE</small>
         <h1>Overview</h1>
-        <button onClick={() => go(1)}>
-          Find companies <ArrowRight />
-        </button>
+        <div className="flex">
+          <button onClick={() => go(2)}>
+            Project Hunter <HardHat />
+          </button>
+          <button className="soft" onClick={() => go(1)}>
+            Find companies <ArrowRight />
+          </button>
+        </div>
       </section>
       <div className="metrics">
         {[
@@ -215,7 +221,7 @@ function Overview({ go }) {
               <b>{v}</b>
             </div>
           ))}
-          <p>Project discovery, scoring and CRM sync are offline.</p>
+          <p>Stages reflect source dates. CRM handoff requires review.</p>
         </article>
       </div>
     </>
@@ -470,7 +476,8 @@ function Finder({ user }) {
 }
 function App() {
   const [user, set] = useState(),
-    [page, go] = useState(0);
+    [page, go] = useState(0),
+    [filter, setFilter] = useState({});
   const reload = () =>
     api("me")
       .then(set)
@@ -488,12 +495,15 @@ function App() {
           {[
             [LayoutDashboard, "Overview"],
             [Building2, "Company Finder"],
-            [Database, "Data Sources"],
+            ...pages,
           ].map(([Icon, x], i) => (
             <button
               key={x}
               className={page === i ? "active" : "soft"}
-              onClick={() => go(i)}
+              onClick={() => {
+                go(i);
+                window.scrollTo(0, 0);
+              }}
             >
               <Icon />
               {x}
@@ -524,26 +534,15 @@ function App() {
         ) : page === 1 ? (
           <Finder user={user} />
         ) : (
-          <>
-            <small>ADMINISTRATION</small>
-            <h1>Data Sources</h1>
-            <article>
-              <h3>Manual entry · Enabled</h3>
-              <p>
-                Analysts and administrators can save independently sourced
-                records with a source URL.
-              </p>
-            </article>
-            <article>
-              <h3>
-                Google Places · {user.places ? "Key configured" : "Disabled"}
-              </h3>
-              <p>
-                On demand only. Requires Places API (New) with billing. No
-                listing data is saved.
-              </p>
-            </article>
-          </>
+          <Workspace
+            key={page}
+            page={page - 2}
+            user={user}
+            go={go}
+            filter={filter}
+            setFilter={setFilter}
+            api={api}
+          />
         )}
       </main>
     </div>

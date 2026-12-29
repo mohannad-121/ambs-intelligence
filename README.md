@@ -1,6 +1,6 @@
 # AMBS Intelligence
 
-Phase 1 and 2 implementation for a single AMBS organization. React and Vite serve a same-origin Node 24 / Express API. The app starts empty. No production connection, default account, CRM write path, tracking script or automatic provider call is included.
+Local development build for a single AMBS organization. React and Vite serve a same-origin Node 24 / Express API. The app starts empty. No production connection, default account, CRM write path, tracking script or sample business dataset is included in a new checkout. See [the operator guide](OPERATIONS.md) for project imports, authorized feeds, scoring, local AI and CRM review.
 
 ## Local setup
 
@@ -21,7 +21,7 @@ Replace the example email. Open http://127.0.0.1:3000 and sign in. Rebuild after
 - **Manual entry, tested locally.** Use Company Finder → Add company. Enter the legal name, Emirate and an independent authorized source URL. Use only public business data. Website, phone and category are optional. A source record and field references are stored atomically. A recorded URL alone does not verify a claim. Exact normalized name within an Emirate, shared domain or phone blocks a second insert. Review potential matches manually, including group companies sharing a switchboard. No automatic merges.
 - **Google Places, mocked tests only.** Disabled without GOOGLE_PLACES_KEY. Before enabling, confirm that your use is licensed, publish applicable terms and privacy notices, and review [Google policies](https://developers.google.com/maps/documentation/places/web-service/policies). Enable Places API (New) with billing, restrict the server key by API and server IP, configure quotas and budget alerts, set the variable in a secret manager or ignored local .env, and restart. Test one authorized query and its details. [Text Search](https://developers.google.com/maps/documentation/places/web-service/text-search) uses a city bias and Emirate text. Check the returned address. Pages and [Place Details](https://developers.google.com/maps/documentation/places/web-service/place-details) can incur separate charges, including Enterprise fields for phone and website. Check [pricing](https://developers.google.com/maps/billing-and-pricing/pricing). Results are transient. Do not export, copy or repurpose listings as CRM data.
 - **Additional providers** can implement the enabled, search and details interface in places.js and be injected in server.js. Adapt attribution and data rights independently. Licensed construction feeds may require subscriptions. No credentials for these are needed now.
-- **Later phases** include permitted project feeds and file imports, website and contact discovery, AI scoring, approved CRM sync, scheduling, reporting and production security review. Tables for these are scaffolding. Empty counts reflect local records only. Use an approved API with duplicate preview and human review before enabling any future CRM integration. Never point this app at an ERP database.
+- **External systems** require separate permissions. CRM review uses a comparison file and approved CSV handoff. No direct ERP connector or live licensed feed is enabled. Never point this app at an ERP database.
 
 ## API
 
@@ -53,7 +53,7 @@ The tests use disposable in-memory databases and no paid services. For Playwrigh
 
 ## Deployment checklist
 
-Use a dedicated PostgreSQL database for this application. The first connection runs 001.sql inside a transaction under the intelligence schema and records version 1. Start one instance for migration. Back up before upgrades. This single-organization service assumes private database access. Do not expose the schema through a public data API.
+Use a dedicated PostgreSQL database for this application. Startup applies 001.sql and 002.sql transactionally in the intelligence schema and records each version. Start one instance for migration. Back up before upgrades. This single-organization service assumes private database access. Do not expose the schema through a public data API.
 
 For local container validation, copy .env.example to .env and set POSTGRES_PASSWORD to a long random hexadecimal value. Run docker compose up -d --build. Set INITIAL_PASSWORD in the shell as above, then run docker compose exec -e INITIAL_PASSWORD web node admin.js you@example.com admin and clear the variable. Compose uses a dedicated PostgreSQL volume and binds the web service to loopback. The production image requires HTTPS for session cookies. Terminate TLS at a trusted reverse proxy.
 

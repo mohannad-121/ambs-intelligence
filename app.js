@@ -1,3 +1,5 @@
+import { analyze } from "./qualify.js";
+import { workflows } from "./workflows.js";
 import express from "express";
 import helmet from "helmet";
 import cookieParser from "cookie-parser";
@@ -38,7 +40,7 @@ export function createApp(db, provider) {
       next();
     },
     limit(150),
-    express.json({ limit: "16kb" }),
+    express.json({ limit: "2mb" }),
     cookieParser(),
   );
   api.post("/login", limit(8), async (req, res) => {
@@ -110,6 +112,7 @@ export function createApp(db, provider) {
     ).rows;
     res.json(stats);
   });
+  workflows(api, db);
   async function list(req, res) {
     const rows = await search(db, req.method === "GET" ? req.query : req.body);
     res.json({ items: rows.slice(0, 20), more: rows.length > 20 });
@@ -137,9 +140,11 @@ export function createApp(db, provider) {
       ? res.status(403).json({ error: "Analyst access required." })
       : next(),
   );
-  api.post("/companies", async (req, res) =>
-    res.status(201).json(await save(db, req.user.id, req.body)),
-  );
+  api.post("/companies", async (req, res) => {
+    const record = await save(db, req.user.id, req.body);
+    await analyze(db);
+    res.status(201).json(record);
+  });
   const quota = limit(15);
   function remote(method, parse) {
     return async (req, res) => {
@@ -170,21 +175,19 @@ export function createApp(db, provider) {
     remote("details", (req) => placeId.parse(req.params.id)),
   );
   app.use((err, req, res, next) => {
+    if (err.publicMessage)
+      return res.status(400).json({ error: err.publicMessage });
     if (err instanceof z.ZodError || err.status === 400)
-      return res
-        .status(400)
-        .json({
-          error:
-            "Invalid " +
-            (err.issues?.[0]?.path.join(".") || "request") +
-            ". Check the supplied values.",
-        });
+      return res.status(400).json({
+        error:
+          "Invalid " +
+          (err.issues?.[0]?.path.join(".") || "request") +
+          ". Check the supplied values.",
+      });
     if (err.code === "23505")
-      return res
-        .status(409)
-        .json({
-          error: "Possible duplicate. Check the company name, domain or phone.",
-        });
+      return res.status(409).json({
+        error: "Possible duplicate. Check the company name, domain or phone.",
+      });
     console.error(err.code || err.name);
     res
       .status(err.status === 413 ? 413 : 500)

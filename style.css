@@ -155,10 +155,10 @@ aside,
   margin: auto;
 }
 .login h1 {
-  font-size: clamp(36px, 5vw, 86px);
+  font-size: clamp(36px, min(5vw, 8vh), 86px);
 }
 .hero {
-  margin-top: 18%;
+  margin-top: min(14%, 8vh);
 }
 .login .sky {
   width: 100%;
@@ -388,5 +388,104 @@ progress {
   }
   .search select {
     flex: 1;
+  }
+}
+.workspace fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+.workspace details {
+  padding: 14px 0;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+summary {
+  cursor: pointer;
+  color: var(--gold);
+  font-weight: 700;
+  padding: 7px 0;
+}
+.workspace .flex,
+.workspace h3,
+.workspace button {
+  margin: 12px 0;
+}
+.workspace .inputs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(215px, 100%), 1fr));
+  align-items: end;
+  gap: 12px;
+  margin: 16px 0;
+}
+.workspace label {
+  margin: 8px 0;
+}
+.workspace label::first-letter {
+  text-transform: uppercase;
+}
+.workspace pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.workspace article {
+  overflow-wrap: anywhere;
+}
+.workspace p[role="status"] {
+  color: var(--gold);
+}
+.workspace fieldset > article:first-of-type {
+  margin-top: 20px;
+}
+.workspace progress {
+  max-width: 100%;
+}
+aside nav {
+  margin: 32px 0;
+}
+aside {
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+  overflow: auto;
+}
+aside nav button {
+  margin: 0;
+  min-height: 42px;
+}
+.login .sky {
+  max-height: 48vh;
+}
+.login .hero h1 {
+  position: relative;
+  z-index: 1;
+}
+@media (max-width: 800px) {
+  aside {
+    height: auto;
+    position: relative;
+  }
+  aside nav {
+    margin: 14px 0 0;
+    overflow-x: auto;
+  }
+  aside nav button {
+    white-space: nowrap;
+    width: auto;
+    flex: none;
+    padding: 10px 12px;
+  }
+  aside nav button.active {
+    border-bottom: 2px solid var(--gold);
+  }
+  .workspace .inputs {
+    grid-template-columns: 1fr;
+  }
+  .workspace .flex {
+    gap: 3px;
+  }
+  .login .sky {
+    width: 45%;
   }
 }

@@ -17,7 +17,7 @@ try {
     channel: process.env.CHROME_CHANNEL || undefined,
   });
   const p = await browser.newPage();
-  p.setDefaultTimeout(5000);
+  p.setDefaultTimeout(10000);
   p.on("pageerror", (e) => console.error(e));
   await p.goto("http://127.0.0.1:" + server.address().port);
   const click = (name) => p.getByRole("button", { name, exact: true }).click();
@@ -42,6 +42,54 @@ try {
   await p.getByText("Browser Fixture").waitFor();
   await click("Google Places");
   await p.getByText("Google Places is offline").waitFor();
+  await p.locator("nav").getByText("Project Hunter").click();
+  await p.getByText("Add project", { exact: true }).click();
+  const entry = p.locator("details").filter({ hasText: "Save and analyze" });
+  await entry.locator("input[name=name]").fill("Fixture Tower");
+  await entry.locator("input[name=source]").fill("https://example.test");
+  await entry.locator("input[name=category]").fill("Tower");
+  await entry.locator("input[name=contractor]").fill("Fixture Builder");
+  await entry.locator("select[name=stage]").selectOption("Awarded");
+  await click("Save and analyze");
+  await p.getByRole("heading", { name: "Fixture Tower" }).waitFor();
+  await click("Save search");
+  await p.getByText("Saved.", { exact: true }).waitFor();
+  await p.getByText("Export page").click();
+  const download = p.waitForEvent("download");
+  await click("Authorized XLSX");
+  const file = await (await download).path();
+  await p.getByText("Import CSV or Excel").click();
+  await p
+    .locator("input[type=file]")
+    .setInputFiles({
+      name: "projects.xlsx",
+      mimeType:
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      buffer: await (await import("node:fs/promises")).readFile(file),
+    });
+  await click("Preview file");
+  await p.getByText("Import 1 authorized rows").waitFor();
+  for (const title of [
+    "Opportunities",
+    "AI Insights",
+    "Saved Searches",
+    "Data Sources",
+    "Sync Jobs",
+    "CRM Integration",
+    "Reports",
+    "Settings",
+    "Contact Intelligence",
+  ]) {
+    await p.locator("nav").getByText(title, { exact: true }).click();
+    await p.locator(".workspace fieldset").waitFor();
+    assert.equal(await p.getByRole("alert").count(), 0);
+    assert.ok(
+      await p.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+      title,
+    );
+  }
   await click("Sign out");
   await p.getByRole("button", { name: "Sign in" }).waitFor();
   console.log("Browser smoke passed");
