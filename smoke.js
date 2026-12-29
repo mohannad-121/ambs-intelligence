@@ -59,14 +59,12 @@ try {
   await click("Authorized XLSX");
   const file = await (await download).path();
   await p.getByText("Import CSV or Excel").click();
-  await p
-    .locator("input[type=file]")
-    .setInputFiles({
-      name: "projects.xlsx",
-      mimeType:
-        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-      buffer: await (await import("node:fs/promises")).readFile(file),
-    });
+  await p.locator("input[type=file]").setInputFiles({
+    name: "projects.xlsx",
+    mimeType:
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    buffer: await (await import("node:fs/promises")).readFile(file),
+  });
   await click("Preview file");
   await p.getByText("Import 1 authorized rows").waitFor();
   for (const title of [
@@ -90,6 +88,18 @@ try {
       title,
     );
   }
+  await p.getByText("Add public business contact").click();
+  await p.locator('select[name="company"]').selectOption({ index: 1 });
+  await fill("email", "procurement@example.test");
+  await fill("phone", "+971 4 000 0000");
+  await fill("source", "https://example.test");
+  await click("Add contact");
+  await p.locator('a[href="mailto:procurement@example.test"]').waitFor();
+  await p.locator('a[href="tel:+97140000000"]').waitFor();
+  await p.getByLabel("Contact channel").selectOption("Procurement");
+  const exported = p.waitForEvent("download");
+  await click("Export contacts to Excel");
+  assert.equal((await exported).suggestedFilename(), "AMBS-contacts.xlsx");
   await click("Sign out");
   await p.getByRole("button", { name: "Sign in" }).waitFor();
   console.log("Browser smoke passed");

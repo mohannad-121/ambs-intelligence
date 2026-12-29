@@ -56,7 +56,7 @@ export function workflows(api, db) {
   });
   read(
     "contacts",
-    "select t.*,c.name as business from contacts t join companies c on c.id=t.company order by t.id desc limit 500",
+    "select t.*,c.name as business,coalesce(t.location,c.emirate) as market,  (select string_agg(distinct p.name,', ') from project_companies pc join projects p on p.id=pc.project where pc.company=c.id) projects  from contacts t join companies c on c.id=t.company order by (coalesce(t.email,'') ~* '^(procurement|purchasing|purchase|vendors?|suppliers?|sourcing|tenders?)@') desc,t.id desc limit 500",
   );
   api.get("/contacts/:id", async (req, res) => {
     const [contact] = await rows(

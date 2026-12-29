@@ -171,7 +171,10 @@ function Overview({ go }) {
         <small>MARKET INTELLIGENCE &nbsp; / &nbsp; UAE</small>
         <h1>Overview</h1>
         <div className="flex">
-          <button onClick={() => go(2)}>
+          <button onClick={() => go(3)}>
+            View contacts <ArrowRight />
+          </button>
+          <button className="soft" onClick={() => go(2)}>
             Project Hunter <HardHat />
           </button>
           <button className="soft" onClick={() => go(1)}>
@@ -209,6 +212,12 @@ function Overview({ go }) {
         </article>
         <article>
           <h3>Pipeline activity</h3>
+          <div className="line">
+            Business emails<b>{d.emails}</b>
+          </div>
+          <div className="line">
+            Office numbers<b>{d.phones}</b>
+          </div>
           {[
             ["Projects added in 7 days", d.recent],
             ["Under construction", d.active],

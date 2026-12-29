@@ -96,7 +96,7 @@ export function createApp(db, provider) {
     const {
       rows: [stats],
     } = await db.query(`select
- (select count(*)::int from companies) companies,
+ (select count(*)::int from companies) companies, (select count(distinct email)::int from contacts) emails, (select count(distinct phone)::int from contacts) phones,
  (select count(*)::int from projects) projects,
  (select count(*)::int from projects where stage='Under Construction') active,
  (select count(*)::int from projects where created_at>=now()-interval '7 days') recent,

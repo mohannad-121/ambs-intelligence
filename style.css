@@ -489,3 +489,12 @@ aside nav button {
     width: 45%;
   }
 }
+.channels a {
+  padding: 12px;
+  border-radius: 8px;
+  background: #222c37;
+  max-width: 100%;
+  display: block;
+  overflow-wrap: anywhere;
+  font-weight: 700;
+}

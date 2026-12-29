@@ -106,7 +106,7 @@ export function extract(html, base) {
     if (node.tagName !== "a") continue;
     const href = node.attrs.find((a) => a.name === "href")?.value || "";
     if (
-      /^mailto:(info|procurement|sales|contact|office|tenders|purchasing|enquiries)@[a-z\d.-]+\.[a-z]{2,}$/i.test(
+      /^mailto:(info|procurement|sales|contact|office|tenders?|purchase|vendors?|suppliers?|sourcing|contracts|projects|purchasing|enquiries)@[a-z\d.-]+\.[a-z]{2,}$/i.test(
         href,
       )
     )

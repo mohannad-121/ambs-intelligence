@@ -6,3 +6,6 @@ data/
 *.log
 coverage/
 *.png
+
+.contact-build/
+outputs/

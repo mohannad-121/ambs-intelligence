@@ -94,6 +94,8 @@ export default function Workspace({ page, go, user, api, filter, setFilter }) {
     [records, crm] = useState([]),
     [preview, check] = useState(null),
     [term, search] = useState(""),
+    [channel, setChannel] = useState("All contacts"),
+    [market, setMarket] = useState(""),
     [criteria, criteriaSet] = useState({}),
     [upload, prepare] = useState(null);
   const admin = user.role === "admin",
@@ -206,6 +208,24 @@ export default function Workspace({ page, go, user, api, filter, setFilter }) {
         JSON.stringify(x).toLowerCase().includes(term.toLowerCase()),
       )
     : [];
+  const purchasing = (t) =>
+    /^(procurement|purchasing|purchase|vendors?|suppliers?|sourcing|tenders?)@/i.test(
+      t.email || "",
+    );
+  const contacts =
+    page === 1
+      ? list.filter(
+          (t) =>
+            (!market || market === t.market) &&
+            {
+              "All contacts": true,
+              Procurement: purchasing(t),
+              "Has phone": t.phone,
+              "Has email": t.email,
+              "Has both": t.email && t.phone,
+            }[channel],
+        )
+      : [];
   return (
     <div className="workspace">
       {heading}
@@ -489,7 +509,11 @@ export default function Workspace({ page, go, user, api, filter, setFilter }) {
         {[1, 2, 3, 7].includes(page) && (
           <Field
             name="filter"
-            label="Filter current results"
+            label={
+              page === 1
+                ? "Search company, project, email or phone"
+                : "Filter current results"
+            }
             optional
             value={term}
             onChange={(e) => search(e.target.value)}
@@ -518,39 +542,116 @@ export default function Workspace({ page, go, user, api, filter, setFilter }) {
                 </form>
               </details>
             )}
-            {list.map((t) => (
+            <div className="flex">
+              <select
+                aria-label="Contact location"
+                value={market}
+                onChange={(e) => setMarket(e.target.value)}
+              >
+                <option value="">All Emirates</option>
+                {options(regions)}
+              </select>
+              <select
+                aria-label="Contact channel"
+                value={channel}
+                onChange={(e) => setChannel(e.target.value)}
+              >
+                {options([
+                  "All contacts",
+                  "Procurement",
+                  "Has phone",
+                  "Has email",
+                  "Has both",
+                ])}
+              </select>
+              {admin && contacts.length > 0 && (
+                <button
+                  onClick={() =>
+                    act(async () => {
+                      await download(
+                        contacts.map((t) => ({
+                          Company: t.business,
+                          Department: t.title,
+                          Name: t.name,
+                          Email: t.email,
+                          Phone: t.phone,
+                          Emirate: t.market,
+                          Projects: t.projects,
+                          Status: t.status,
+                          Source: t.source_url,
+                          PhoneSource: t.phone_source,
+                        })),
+                        "xlsx",
+                        "AMBS-contacts",
+                      );
+                      return "Contact export ready.";
+                    })
+                  }
+                >
+                  Export contacts to Excel
+                </button>
+              )}
+            </div>
+            <p>
+              {contacts.length} contacts across{" "}
+              {new Set(contacts.map((t) => t.company)).size} companies. Office
+              numbers may reach a switchboard.
+            </p>
+            {contacts.map((t) => (
               <article key={t.id}>
-                <small>{t.status}</small>
+                <small>
+                  {t.market} / {t.status}
+                </small>
                 <h3>{t.business}</h3>
                 <p>
-                  {[t.name, t.title, t.email, t.phone]
-                    .filter(Boolean)
-                    .join(" · ")}
+                  {[t.name, t.title].filter(Boolean).join(" / ") ||
+                    (purchasing(t)
+                      ? "Purchasing or supplier enquiries"
+                      : "Business contact")}
                 </p>
-                {source(t.source_url)}
+                <div className="flex channels">
+                  {t.email && <a href={"mailto:" + t.email}>{t.email}</a>}
+                  {t.phone && (
+                    <a href={"tel:" + t.phone.replace(/[^+0-9]/g, "")}>
+                      {t.phone}
+                    </a>
+                  )}
+                </div>
+                {t.projects && <p>Linked projects / {t.projects}</p>}
+                <div className="flex">
+                  {source(t.source_url)}
+                  {t.phone_source && (
+                    <a href={t.phone_source} target="_blank" rel="noreferrer">
+                      Phone source
+                    </a>
+                  )}
+                </div>
                 {admin && (
-                  <div className="flex">
-                    {["Verified", "Unverified", "Delete"].map((status) => (
-                      <button
-                        key={status}
-                        className="soft"
-                        onClick={() => {
-                          if (
-                            confirm(
-                              status === "Delete"
-                                ? "Delete this contact?"
-                                : "Confirm you checked the source and set status to " +
-                                    status +
-                                    "?",
+                  <details>
+                    <summary>Manage contact</summary>
+                    <div className="flex">
+                      {["Verified", "Unverified", "Delete"].map((status) => (
+                        <button
+                          key={status}
+                          className="soft"
+                          onClick={() => {
+                            if (
+                              confirm(
+                                status === "Delete"
+                                  ? "Delete this contact?"
+                                  : "Confirm you checked the source and set status to " +
+                                      status +
+                                      "?",
+                              )
                             )
-                          )
-                            post("contacts/" + t.id + "/status", { status });
-                        }}
-                      >
-                        {status}
-                      </button>
-                    ))}
-                  </div>
+                              post("contacts/" + t.id + "/status", { status });
+                          }}
+                        >
+                          {status}
+                        </button>
+                      ))}
+                    </div>
+                  </details>
                 )}
               </article>
             ))}

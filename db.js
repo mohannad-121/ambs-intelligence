@@ -25,7 +25,7 @@ export async function connect(memory = false) {
     await c.query(
       "create table if not exists migrations(version int primary key)",
     );
-    for (const version of [1, 2]) {
+    for (const version of [1, 2, 3]) {
       if (
         (
           await c.query("select version from migrations where version=$1", [
